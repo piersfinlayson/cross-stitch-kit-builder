@@ -1,0 +1,93 @@
+shop = "Wool Warehouse"
+url = "https://www.woolwarehouse.co.uk"
+checked = "2026-12-11"
+
+# DMC Mouliné stranded cotton, art 117, 8 m skein
+# https://www.woolwarehouse.co.uk/dmc-stranded-cotton-8m-220362
+skein = 1.29
+
+# Zweigart white Aida, fat quarters and per metre (110 cm wide)
+# https://www.woolwarehouse.co.uk/zweigart-14-count-aida-white-100-110cm-43inch-wide
+# https://www.woolwarehouse.co.uk/zweigart-16-count-aida-white-100-110cm-43inch-wide
+# https://www.woolwarehouse.co.uk/zweigart-18-count-aida-white-100-110cm-43inch-wide
+[[aida]]
+count = 14
+width_cm = 50
+height_cm = 55
+price = 6.74
+
+[[aida]]
+count = 14
+width_cm = 110
+height_cm = 100
+price = 26.96
+
+[[aida]]
+count = 14
+width_cm = 110
+height_cm = 200
+price = 53.92
+
+[[aida]]
+count = 16
+width_cm = 50
+height_cm = 55
+price = 6.74
+
+[[aida]]
+count = 16
+width_cm = 110
+height_cm = 100
+price = 26.96
+
+[[aida]]
+count = 18
+width_cm = 50
+height_cm = 55
+price = 6.99
+
+[[aida]]
+count = 18
+width_cm = 110
+height_cm = 100
+price = 27.96
+
+# DMC 11-count white Aida pre-cut
+# https://www.woolwarehouse.co.uk/dmc-11-count-aida-white-blanc-35x45cm-14x18
+[[aida]]
+count = 11
+width_cm = 35
+height_cm = 45
+price = 3.69
+
+# Zweigart 11-count Aida Perl white, fat quarter and per metre (110 cm wide, 0.25 m steps)
+# https://www.woolwarehouse.co.uk/zweigart-11-count-aida-perl-white-100-110cm-43inch-wide
+[[aida]]
+count = 11
+width_cm = 50
+height_cm = 55
+price = 5.99
+
+[[aida]]
+count = 11
+width_cm = 110
+height_cm = 75
+price = 17.97
+
+[[aida]]
+count = 11
+width_cm = 110
+height_cm = 100
+price = 23.96
+
+[[aida]]
+count = 11
+width_cm = 110
+height_cm = 150
+price = 35.94
+
+[[aida]]
+count = 11
+width_cm = 110
+height_cm = 200
+price = 47.92
