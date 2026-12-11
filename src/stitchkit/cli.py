@@ -2,6 +2,7 @@ import argparse
 import csv
 import re
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 from . import kit as kitmod
 from . import palette, pdf
@@ -18,7 +19,7 @@ def main():
     p = argparse.ArgumentParser(
         prog="stitchkit",
         description="Make a cross-stitch pattern PDF and shopping list from an image.")
-    p.add_argument("image", help="image file")
+    p.add_argument("image", help="image file or http(s) URL")
     p.add_argument("--width", type=width_arg, required=True,
                    help="design width in stitches (120) or cm (20cm)")
     p.add_argument("--count", type=int, default=11,
@@ -45,7 +46,8 @@ def main():
     grid, flosses = palette.quantise(img, palette.load_dmc(), a.colours)
     kit = kitmod.build(grid, flosses, a.count, a.strands, a.wastage, a.border)
 
-    out = Path(a.output or Path(a.image).stem)
+    name = unquote(urlparse(a.image).path) if palette.is_url(a.image) else a.image
+    out = Path(a.output or Path(name).stem)
     pdf.write_pattern(str(out.with_suffix(".pdf")), grid, kit, a.title)
     pdf.write_bom(str(out.parent / f"{out.name}-bom.pdf"), kit, a.title)
     with open(out.with_suffix(".csv"), "w", newline="") as f:

@@ -1,10 +1,13 @@
 import math
+from importlib import resources
 
 import numpy as np
 from PIL import Image, ImageDraw
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.lib.utils import ImageReader
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
 from .kit import Kit, by_number
@@ -14,6 +17,10 @@ MARGIN = 12 * mm
 CELL = 3 * mm
 CHART_COLS, CHART_ROWS = 60, 80
 ROW_H = 6.5 * mm
+SYMBOL_FONT = "DejaVuSans-Bold"
+
+pdfmetrics.registerFont(TTFont(SYMBOL_FONT, str(
+    resources.files("stitchkit").joinpath(f"data/fonts/{SYMBOL_FONT}.ttf"))))
 
 
 def preview(grid: np.ndarray, kit: Kit) -> Image.Image:
@@ -93,6 +100,17 @@ def cells(c: Canvas, y: float, cols: list[float], values: list[str], bold=False)
             c.drawString(x, y, t)
 
 
+def swatch(c: Canvas, x: float, y: float, rgb, symbol: str = ""):
+    c.setFillColorRGB(*(v / 255 for v in rgb))
+    c.setStrokeColorRGB(0.5, 0.5, 0.5)
+    c.rect(x, y - 1.5 * mm, 6 * mm, 5 * mm, fill=1)
+    if symbol:
+        c.setFillColorRGB(*ink(rgb))
+        c.setFont(SYMBOL_FONT, 9)
+        c.drawCentredString(x + 3 * mm, y, symbol)
+    c.setFillColorRGB(0, 0, 0)
+
+
 def key(c: Canvas, kit: Kit):
     cols = [MARGIN, MARGIN + 16 * mm, MARGIN + 32 * mm]
     header = ["Symbol", "DMC", "Name"]
@@ -101,41 +119,36 @@ def key(c: Canvas, kit: Kit):
         if y < MARGIN:
             c.showPage()
             y = table(c, "Key", "", cols, header)
-        c.setFillColorRGB(*(v / 255 for v in l.floss.rgb))
-        c.setStrokeColorRGB(0.5, 0.5, 0.5)
-        c.rect(cols[0], y - 1.5 * mm, 6 * mm, 5 * mm, fill=1)
-        c.setFillColorRGB(*ink(l.floss.rgb))
-        c.setFont("Helvetica-Bold", 9)
-        c.drawCentredString(cols[0] + 3 * mm, y, l.symbol)
-        c.setFillColorRGB(0, 0, 0)
+        swatch(c, cols[0], y, l.floss.rgb, l.symbol)
         cells(c, y, cols[1:], [l.floss.number, l.floss.name])
         y -= ROW_H
     c.showPage()
 
 
 def bom(c: Canvas, kit: Kit):
-    cols = [MARGIN, MARGIN + 16 * mm, MARGIN + 110 * mm, MARGIN + 130 * mm,
-            MARGIN + 155 * mm]
-    header = ["DMC", "Name", "Qty", "Each", "Cost"]
-    sub = f"Prices from {kit.prices['shop']}, checked {kit.prices['checked']}"
+    cols = [MARGIN, MARGIN + 10 * mm, MARGIN + 26 * mm, MARGIN + 110 * mm,
+            MARGIN + 130 * mm, MARGIN + 155 * mm]
+    header = ["", "DMC", "Name", "Qty", "Each", "Cost"]
+    sub = f"Prices from {kit.prices['shop']}, updated {kit.prices['updated']}"
     y = table(c, "Bill of materials", sub, cols, header)
     for l in sorted(kit.lines, key=by_number):
         if y < MARGIN + 30 * mm:
             c.showPage()
             y = table(c, "Bill of materials", sub, cols, header)
-        cells(c, y, cols, [l.floss.number, l.floss.name, str(l.skeins),
-                           money(kit.prices["skein"]), money(l.cost)])
+        swatch(c, cols[0], y, l.floss.rgb)
+        cells(c, y, cols[1:], [l.floss.number, l.floss.name, str(l.skeins),
+                               money(kit.prices["skein"]), money(l.cost)])
         y -= ROW_H
     w, h = kit.fabric_cm
     if kit.piece:
         fabric = f"{kit.count}-count white Aida, {kit.piece['width_cm']} \u00d7 {kit.piece['height_cm']} cm"
     else:
         fabric = f"{kit.count}-count white Aida, at least {w:.0f} \u00d7 {h:.0f} cm"
-    cells(c, y, cols, ["", fabric, "1", money(kit.fabric_cost), money(kit.fabric_cost)])
+    cells(c, y, cols[1:], ["", fabric, "1", money(kit.fabric_cost), money(kit.fabric_cost)])
     y -= ROW_H
-    cells(c, y, cols, ["", "Total", "", "", money(kit.total)], bold=True)
+    cells(c, y, cols[1:], ["", "Total", "", "", money(kit.total)], bold=True)
     y -= 2 * ROW_H
-    cells(c, y, cols, ["", f"Cut fabric to {w:.0f} \u00d7 {h:.0f} cm"])
+    cells(c, y, cols[1:], ["", f"Cut fabric to {w:.0f} \u00d7 {h:.0f} cm"])
     c.showPage()
 
 
@@ -153,7 +166,7 @@ def chart_pages(c: Canvas, grid: np.ndarray, kit: Kit, title: str):
                     f"Chart page {n} of {total}: columns {x0 + 1}-{x1}, rows {y0 + 1}-{y1}")
             left = MARGIN + 8 * mm
             top = PAGE_H - MARGIN - 22 * mm
-            c.setFont("Helvetica-Bold", 5.5)
+            c.setFont(SYMBOL_FONT, 5.5)
             for y in range(y0, y1):
                 for x in range(x0, x1):
                     l = kit.lines[grid[y, x]]

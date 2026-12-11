@@ -65,7 +65,8 @@ def choose_fabric(prices: dict, count: int, w_cm: float, h_cm: float):
     return p, p["price"]
 
 
-SYMBOLS = list("+XO#%@*=?S$&ZHKTVWYNMEFGPRUABCDLJQ23456789<>/\\^~")
+SYMBOLS = list("■□▲△●○◆◇★☆▼▽♥♡✚✖♠♣◀▶◐◑▣◎⊕⊗⊞⊠✓✗♪☺✿❖⬢✦✱☼"
+               "ABCDEFGHJKLMNPRSTUVWXYZ23456789")
 
 
 def build(grid: np.ndarray, flosses: list[Floss], count: int, strands: int,

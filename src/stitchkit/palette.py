@@ -1,4 +1,7 @@
 import csv
+import io
+import urllib.error
+import urllib.request
 from dataclasses import dataclass
 from importlib import resources
 
@@ -95,8 +98,19 @@ def kmeans(x: np.ndarray, weight: np.ndarray, k: int, iterations: int = 25,
     return centres
 
 
-def load_image(path: str, width: int) -> Image.Image:
-    img = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+def is_url(source: str) -> bool:
+    return source.startswith(("http://", "https://"))
+
+
+def load_image(source: str, width: int) -> Image.Image:
+    if is_url(source):
+        request = urllib.request.Request(source, headers={"User-Agent": "stitchkit/0.1"})
+        try:
+            with urllib.request.urlopen(request, timeout=60) as r:
+                source = io.BytesIO(r.read())
+        except urllib.error.URLError as e:
+            raise SystemExit(f"Can't download {source}: {e}")
+    img = ImageOps.exif_transpose(Image.open(source)).convert("RGB")
     height = max(1, round(width * img.height / img.width))
     return img.resize((width, height), Image.Resampling.LANCZOS)
 
